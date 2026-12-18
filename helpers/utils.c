@@ -255,13 +255,8 @@ void printHeader(const char *title) {
     char cwd[PATHBUF];
     if (!getcwd(cwd, sizeof(cwd))) strcpy(cwd, "?");
     printf("\n==================================================\n");
-    printf("   Transportation System - %s Menu\n", title);
+    printf("   %s Menu  |  Hello, %s!\n", title, currentUser.username);
     printf("==================================================\n");
-    printf(" User: %s (%s) | Linux user: %s\n", currentUser.username, currentUser.role, currentUser.linuxUser);
-    printf(" Current folder: %s\n", cwd);
-    printf("--------------------------------------------------\n");
-}
-
-void accessDenied(int option) {
-    printf("Access denied: option %d is not allowed for the %s role.\n", option, currentUser.role);
+    printf(" You are in: %s\n", cwd);
+    printf(" Commands run as Linux user: %s\n\n", currentUser.linuxUser);
 }

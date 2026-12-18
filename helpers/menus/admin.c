@@ -8,34 +8,34 @@
 
 int showAdminMenu(void) {
     printHeader("Admin");
-    printf(" 1. List files/directories\n");
-    printf(" 2. Change permissions of files/directories\n");
-    printf(" 3. Make/delete files/directories\n");
-    printf(" 4. Create symbolic link files\n");
-    printf(" 5. Copy files/directories (archive route files)\n");
-    printf(" 6. Move files/directories\n");
-    printf(" 7. Use redirection to create or update files\n");
-    printf(" 8. Set and use aliases for common tasks\n");
-    printf(" 9. View file content using cat, head, and tail\n");
-    printf("10. Find files or directories using find or grep\n");
-    printf("11. Assign a driver to a schedule\n");
-    printf(" 0. Logout\n");
+    printf(" Files\n");
+    printf("   1. Show files in a folder\n");
+    printf("   2. Read a file (cat / head / tail)\n");
+    printf("   3. Create or delete a file or folder\n");
+    printf("   4. Copy a file or folder (archive routes)\n");
+    printf("   5. Move or rename a file or folder\n");
+    printf("   6. Write to a file (> or >>)\n");
+    printf("   7. Search for files or text (find / grep)\n");
+    printf(" Management\n");
+    printf("   8. Change permissions\n");
+    printf("   9. Create a shortcut link (symbolic link)\n");
+    printf("  10. Assign a driver to a route\n");
+    printf("  11. My command shortcuts (aliases)\n");
+    printf("\n   0. Log out\n");
 
-    int choice = readInt("Enter your choice: ", 0, 12);
-    switch (choice) {
+    switch (readInt("What would you like to do? ", 0, 11)) {
         case 0: return 0;
         case 1: listFilesPrompt(); break;
-        case 2: changePermissionsPrompt(); break;
+        case 2: viewFileContentPrompt(); break;
         case 3: createOrDeletePrompt(); break;
-        case 4: createSymbolicLinkPrompt(); break;
-        case 5: copyFileOrDirectoryPrompt(); break;
-        case 6: moveFileOrDirectoryPrompt(); break;
-        case 7: useRedirectionPrompt(); break;
-        case 8: setAndUseAliases(); break;
-        case 9: viewFileContentPrompt(); break;
-        case 10: findFilesOrDirectoriesPrompt(); break;
-        case 11: assignDriverPrompt(); break;
-        default: accessDenied(choice);
+        case 4: copyFileOrDirectoryPrompt(); break;
+        case 5: moveFileOrDirectoryPrompt(); break;
+        case 6: useRedirectionPrompt(); break;
+        case 7: findFilesOrDirectoriesPrompt(); break;
+        case 8: changePermissionsPrompt(); break;
+        case 9: createSymbolicLinkPrompt(); break;
+        case 10: assignDriverPrompt(); break;
+        case 11: setAndUseAliases(); break;
     }
     pressEnter();
     return 1;

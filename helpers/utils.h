@@ -49,6 +49,5 @@ int checkWritePath(const char *path);
 int checkNotProtected(const char *path);
 
 void printHeader(const char *title);
-void accessDenied(int option);
 
 #endif

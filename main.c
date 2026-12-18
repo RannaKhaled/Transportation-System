@@ -46,9 +46,11 @@ int main(void) {
         printf("\n==================================================\n");
         printf("        Welcome to the Transportation System\n");
         printf("==================================================\n");
-        printf("1. Login\n2. Register (driver / passenger)\n0. Exit\n");
+        printf("   1. Log in\n");
+        printf("   2. Create a new account (driver or passenger)\n");
+        printf("\n   0. Exit\n");
 
-        int choice = readInt("Enter your choice: ", 0, 2);
+        int choice = readInt("What would you like to do? ", 0, 2);
         if (choice == 0) break;
 
         User u;

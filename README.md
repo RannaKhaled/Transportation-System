@@ -45,24 +45,27 @@ New drivers and passengers can register from the main menu.
 
 ## What each role can do
 
+Each role only sees the options it is allowed to use, numbered from 1.
+The table shows which menu option covers each task.
+
 | # | Task | Admin | Driver | Passenger |
 |---|---|:-:|:-:|:-:|
-| 1 | List files/directories | yes | yes | yes |
-| 2 | Change permissions (chmod, view ACL) | yes | | |
-| 3 | Make/delete files/directories | yes | yes | |
-| 4 | Create symbolic links | yes | | |
-| 5 | Copy files/directories | yes | | yes |
-| 6 | Move files/directories | yes | yes | |
-| 7 | Redirection `>` / `>>` | yes | | yes |
-| 8 | Aliases | yes | yes | |
-| 9 | View with cat / head / tail | yes | yes | yes |
-| 10 | Find with find / grep | yes | | yes |
-| 11 | Assign a driver to a schedule | yes | | |
-| 11 | Book a ticket | | | yes |
-| 12 | View schedules | | | yes |
+| 1 | List files/directories | 1 | 1 | 3 |
+| 2 | Change permissions (chmod, view ACL) | 8 | | |
+| 3 | Make/delete files/directories | 3 | 3 | |
+| 4 | Create symbolic links | 9 | | |
+| 5 | Copy files/directories | 4 | | 5 |
+| 6 | Move files/directories | 5 | 4 | |
+| 7 | Redirection `>` / `>>` | 6 | | 6 |
+| 8 | Aliases | 11 | 5 | |
+| 9 | View with cat / head / tail | 2 | 2 | 4 |
+| 10 | Find with find / grep | 7 | | 7 |
+| | Assign a driver to a route | 10 | | |
+| | See the schedule | | | 1 |
+| | Book a ticket | | | 2 |
 
-Choosing an option you are not allowed to use prints "Access denied". Drivers and passengers can
-only change files inside their own folder. Trying to open another role's folder
+Drivers and passengers can only change files inside their own folder.
+Trying to open another role's folder
 (for example `ls /transportation/admin` as a driver) fails with Linux's own `Permission denied`.
 The main folders and the users' home folders cannot be deleted or moved, even by the admin.
 
@@ -71,15 +74,16 @@ Every command is printed before it runs, together with the Linux user that runs 
 
 ## Suggested demo
 
-1. **driver1**: `1` list, `9` view `schedule.txt` (head 2), `3` make directory `routes_2027`,
-   `6` move `route_R1.txt` into `old_schedules/`, `8` alias `sched='cat schedule.txt'` then use it,
-   `1` list `/transportation/admin` → Permission denied.
-2. **passenger1**: `5` copy `tickets/ticket_1001.txt` to `ticket_backup.txt`,
-   `7` append feedback to `booking.txt`, `10` find `ticket*` / grep `Cairo`,
-   `9` view `/transportation/admin/routes.txt` → Permission denied,
-   `12` view schedules, `11` book a ticket on `R2` (creates `tickets/ticket_1003.txt` and appends to `booking.txt`).
-3. **admin**: `2` chmod `routes.txt` to 640, and view the ACL of `/transportation/drivers/driver1`;
-   `4` link `/transportation/public/policy.txt` → `/transportation/drivers/driver1/policy.txt`;
-   `5` copy `routes.txt` to `archive/routes_backup.txt`; `10` grep `Cairo` in `/transportation`;
-   `11` assign `driver1` to route `R2`.
-4. Log in as **driver1** again and `9` view `policy.txt` (the symlink works) and `schedule.txt` (shows the new assignment).
+1. **driver1**: `1` show files, `2` read `schedule.txt` (head 2), `3` make directory `routes_2027`,
+   `4` move `route_R1.txt` into `old_schedules/`, `5` alias `sched='cat schedule.txt'` then use it,
+   `1` show `/transportation/admin` → Permission denied.
+2. **passenger1**: `1` see the schedule, `2` book a ticket on `R2` (creates `tickets/ticket_1003.txt`
+   and appends to `booking.txt`), `5` copy `tickets/ticket_1001.txt` to `ticket_backup.txt`,
+   `6` append feedback to `booking.txt`, `7` find `ticket*` / grep `Cairo`,
+   `4` read `/transportation/admin/routes.txt` → Permission denied.
+3. **admin**: `8` chmod `routes.txt` to 640, and view the ACL of `/transportation/drivers/driver1`;
+   `9` link `/transportation/public/policy.txt` → `/transportation/drivers/driver1/policy.txt`;
+   `4` copy `routes.txt` to `archive/routes_backup.txt`; `7` grep `Cairo` in `/transportation`;
+   `10` assign `driver1` to route `R2`.
+4. Log in as **driver1** again and `2` read `policy.txt` (the symlink works) and `schedule.txt`
+   (shows the new assignment).
