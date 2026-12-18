@@ -13,7 +13,7 @@ int showDriverMenu(void) {
     printf(" 9. View file content using cat, head, and tail\n");
     printf(" 0. Logout\n");
 
-    int choice = readInt("Enter your choice: ", 0, 10);
+    int choice = readInt("Enter your choice: ", 0, 12);
     switch (choice) {
         case 0: return 0;
         case 1: listFilesPrompt(); break;

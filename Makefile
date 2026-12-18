@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -std=gnu99
 TARGET = transport_system
 
 SOURCES = main.c helpers/utils.c helpers/login.c helpers/setup.c helpers/directory.c \
-          helpers/permissions.c helpers/commands.c \
+          helpers/permissions.c helpers/commands.c helpers/booking.c \
           helpers/menus/admin.c helpers/menus/driver.c helpers/menus/passenger.c
 
 all: $(TARGET)

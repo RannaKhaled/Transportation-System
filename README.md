@@ -57,6 +57,9 @@ New drivers and passengers can register from the main menu.
 | 8 | Aliases | yes | yes | |
 | 9 | View with cat / head / tail | yes | yes | yes |
 | 10 | Find with find / grep | yes | | yes |
+| 11 | Assign a driver to a schedule | yes | | |
+| 11 | Book a ticket | | | yes |
+| 12 | View schedules | | | yes |
 
 Choosing an option you are not allowed to use prints "Access denied". Drivers and passengers can
 only change files inside their own folder. Trying to open another role's folder
@@ -73,8 +76,10 @@ Every command is printed before it runs, together with the Linux user that runs 
    `1` list `/transportation/admin` → Permission denied.
 2. **passenger1**: `5` copy `tickets/ticket_1001.txt` to `ticket_backup.txt`,
    `7` append feedback to `booking.txt`, `10` find `ticket*` / grep `Cairo`,
-   `9` view `/transportation/admin/routes.txt` → Permission denied.
+   `9` view `/transportation/admin/routes.txt` → Permission denied,
+   `12` view schedules, `11` book a ticket on `R2` (creates `tickets/ticket_1003.txt` and appends to `booking.txt`).
 3. **admin**: `2` chmod `routes.txt` to 640, and view the ACL of `/transportation/drivers/driver1`;
    `4` link `/transportation/public/policy.txt` → `/transportation/drivers/driver1/policy.txt`;
-   `5` copy `routes.txt` to `archive/routes_backup.txt`; `10` grep `Cairo` in `/transportation`.
-4. Log in as **driver1** again and `9` view `policy.txt` (the symlink works).
+   `5` copy `routes.txt` to `archive/routes_backup.txt`; `10` grep `Cairo` in `/transportation`;
+   `11` assign `driver1` to route `R2`.
+4. Log in as **driver1** again and `9` view `policy.txt` (the symlink works) and `schedule.txt` (shows the new assignment).

@@ -3,6 +3,7 @@
 #include "../directory.h"
 #include "../permissions.h"
 #include "../commands.h"
+#include "../booking.h"
 #include "admin.h"
 
 int showAdminMenu(void) {
@@ -17,9 +18,10 @@ int showAdminMenu(void) {
     printf(" 8. Set and use aliases for common tasks\n");
     printf(" 9. View file content using cat, head, and tail\n");
     printf("10. Find files or directories using find or grep\n");
+    printf("11. Assign a driver to a schedule\n");
     printf(" 0. Logout\n");
 
-    int choice = readInt("Enter your choice: ", 0, 10);
+    int choice = readInt("Enter your choice: ", 0, 12);
     switch (choice) {
         case 0: return 0;
         case 1: listFilesPrompt(); break;
@@ -32,6 +34,8 @@ int showAdminMenu(void) {
         case 8: setAndUseAliases(); break;
         case 9: viewFileContentPrompt(); break;
         case 10: findFilesOrDirectoriesPrompt(); break;
+        case 11: assignDriverPrompt(); break;
+        default: accessDenied(choice);
     }
     pressEnter();
     return 1;
