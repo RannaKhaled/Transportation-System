@@ -16,7 +16,7 @@ void listFilesPrompt(void) {
 
 void createOrDeletePrompt(void) {
     char name[INPUT_LEN], cmd[CMD_LEN];
-    printf("1. Make directory\n2. Make file\n3. Delete file/directory\n0. Back\n");
+    printf("1. Create a folder\n2. Create a file\n3. Delete a file or folder\n0. Back\n");
     int choice = readInt("Enter your choice: ", 0, 3);
     if (choice == 0) return;
 
@@ -47,14 +47,14 @@ void createOrDeletePrompt(void) {
     if (choice == 1) snprintf(cmd, sizeof(cmd), "mkdir -p -- %s", q(name));
     else snprintf(cmd, sizeof(cmd), "touch -- %s", q(name));
 
-    if (runUser(cmd) == 0) printf("%s '%s' created.\n", choice == 1 ? "Directory" : "File", name);
+    if (runUser(cmd) == 0) printf("%s '%s' created.\n", choice == 1 ? "Folder" : "File", name);
     else printf("Could not create '%s'.\n", name);
 }
 
 void createSymbolicLinkPrompt(void) {
     char target[INPUT_LEN], link[INPUT_LEN], abs[PATH_MAX], cmd[CMD_LEN];
-    printf("Example: target %s/policy.txt  ->  link %s/<driver>/policy.txt\n", PUBLIC_DIR, DRIVERS_DIR);
-    readNonEmpty("Target file/directory: ", target, sizeof(target));
+    printf("Example: share %s/policy.txt  ->  put the link at %s/<driver>/policy.txt\n", PUBLIC_DIR, DRIVERS_DIR);
+    readNonEmpty("File to share (e.g. the policy or common schedule): ", target, sizeof(target));
     if (!realpath(target, abs)) {
         printf("Target '%s' does not exist.\n", target);
         return;
@@ -63,17 +63,17 @@ void createSymbolicLinkPrompt(void) {
         printf("Access denied: the target must be inside %s.\n", BASE_DIR);
         return;
     }
-    readNonEmpty("Symbolic link name/path: ", link, sizeof(link));
+    readNonEmpty("Where to put the link (name/path): ", link, sizeof(link));
     if (!checkWritePath(link)) return;
 
     snprintf(cmd, sizeof(cmd), "ln -s -- %s %s", q(abs), q(link));
     if (runUser(cmd) != 0) {
-        printf("Could not create the symbolic link.\n");
+        printf("Could not create the link.\n");
         return;
     }
     snprintf(cmd, sizeof(cmd), "ls -l -- %s", q(link));
     runUser(cmd);
-    printf("Symbolic link created.\n");
+    printf("Link created.\n");
 }
 
 static void copyOrMove(const char *tool, const char *doneMsg, int isMove) {

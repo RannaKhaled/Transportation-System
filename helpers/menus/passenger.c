@@ -12,10 +12,10 @@ int showPassengerMenu(void) {
     printf("   2. Book a ticket\n");
     printf(" My files\n");
     printf("   3. Show my files\n");
-    printf("   4. Read a ticket or booking (cat / head / tail)\n");
-    printf("   5. Copy a ticket\n");
-    printf("   6. Add feedback to a booking (> or >>)\n");
-    printf("   7. Find my tickets (find / grep)\n");
+    printf("   4. View a ticket summary\n");
+    printf("   5. Copy a ticket file\n");
+    printf("   6. Add feedback to my booking\n");
+    printf("   7. Search my tickets\n");
     printf("\n   0. Log out\n");
 
     switch (readInt("What would you like to do? ", 0, 7)) {

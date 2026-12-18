@@ -10,17 +10,17 @@ int showAdminMenu(void) {
     printHeader("Admin");
     printf(" Files\n");
     printf("   1. Show files in a folder\n");
-    printf("   2. Read a file (cat / head / tail)\n");
-    printf("   3. Create or delete a file or folder\n");
-    printf("   4. Copy a file or folder (archive routes)\n");
-    printf("   5. Move or rename a file or folder\n");
-    printf("   6. Write to a file (> or >>)\n");
-    printf("   7. Search for files or text (find / grep)\n");
+    printf("   2. View a file (vehicles, routes, schedules)\n");
+    printf("   3. Create or delete route and schedule folders\n");
+    printf("   4. Archive route files (copy)\n");
+    printf("   5. Move or rename files and folders\n");
+    printf("   6. Create or update a file with text\n");
+    printf("   7. Search for route files\n");
     printf(" Management\n");
-    printf("   8. Change permissions\n");
-    printf("   9. Create a shortcut link (symbolic link)\n");
+    printf("   8. Protect schedule and route data (permissions)\n");
+    printf("   9. Share a common schedule or policy (link)\n");
     printf("  10. Assign a driver to a route\n");
-    printf("  11. My command shortcuts (aliases)\n");
+    printf("  11. Shortcuts for frequent tasks\n");
     printf("\n   0. Log out\n");
 
     switch (readInt("What would you like to do? ", 0, 11)) {

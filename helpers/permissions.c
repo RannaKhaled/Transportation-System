@@ -43,7 +43,7 @@ void changePermissionsPrompt(void) {
         return;
     }
 
-    printf("1. Change permissions (chmod)\n2. Show permissions and ACL of a file\n0. Back\n");
+    printf("1. Change who can read or edit a file or folder\n2. Show who can access a file or folder\n0. Back\n");
     int choice = readInt("Enter your choice: ", 0, 2);
     if (choice == 0) return;
     if (!askExistingPath(path, abs)) return;

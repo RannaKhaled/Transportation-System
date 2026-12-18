@@ -10,7 +10,7 @@
 
 void useRedirectionPrompt(void) {
     char file[INPUT_LEN], text[INPUT_LEN], cmd[CMD_LEN];
-    printf("1. Create/overwrite file  ( > )\n2. Append to file         ( >> )\n0. Back\n");
+    printf("1. Replace the file's text with new text\n2. Add new text to the end of the file\n0. Back\n");
     int choice = readInt("Enter your choice: ", 0, 2);
     if (choice == 0) return;
 
@@ -31,7 +31,7 @@ void useRedirectionPrompt(void) {
 void viewFileContentPrompt(void) {
     char file[INPUT_LEN], cmd[CMD_LEN];
     readNonEmpty("File to view: ", file, sizeof(file));
-    printf("1. cat  (whole file)\n2. head (first lines)\n3. tail (last lines)\n");
+    printf("1. Show the whole file\n2. Show only the first lines\n3. Show only the last lines\n");
     int mode = readInt("Enter your choice: ", 1, 3);
 
     if (mode == 1) {
@@ -45,7 +45,7 @@ void viewFileContentPrompt(void) {
 
 void findFilesOrDirectoriesPrompt(void) {
     char dir[INPUT_LEN + 2], pattern[INPUT_LEN], display[CMD_LEN], cmd[CMD_LEN];
-    printf("1. Find files/directories by name (find)\n2. Search inside files by content (grep)\n0. Back\n");
+    printf("1. Find files or folders by name\n2. Find files that contain some text\n0. Back\n");
     int choice = readInt("Enter your choice: ", 0, 2);
     if (choice == 0) return;
 
@@ -83,26 +83,26 @@ void setAndUseAliases(void) {
     char line[CMD_LEN], cmd[CMD_LEN], display[2 * INPUT_LEN + 8];
     snprintf(file, sizeof(file), "%s/.aliases_%s", currentUser.home, currentUser.username);
 
-    printf("1. Set an alias\n2. Use an alias\n3. List my aliases\n4. Remove an alias\n0. Back\n");
+    printf("1. Save a new shortcut\n2. Run a shortcut\n3. Show my shortcuts\n4. Delete a shortcut\n0. Back\n");
     int choice = readInt("Enter your choice: ", 0, 4);
     if (choice == 0) return;
 
     if (choice == 3) {
-        snprintf(cmd, sizeof(cmd), "if [ -s %s ]; then source %s; alias; else echo 'You have no aliases yet.'; fi",
+        snprintf(cmd, sizeof(cmd), "if [ -s %s ]; then source %s; alias; else echo 'You have no shortcuts yet.'; fi",
                  q(file), q(file));
         runUserShow("alias", cmd);
         return;
     }
 
-    readNonEmpty("Alias name (letters, digits, _ or -): ", name, sizeof(name));
+    readNonEmpty("Shortcut name (letters, digits, _ or -): ", name, sizeof(name));
     if (!validAliasName(name)) {
-        printf("Invalid alias name. Start with a letter and use only letters, digits, _ or -.\n");
+        printf("Invalid shortcut name. Start with a letter and use only letters, digits, _ or -.\n");
         return;
     }
 
     if (choice == 1) {
         printf("Examples: ls -la | cat schedule.txt | grep -rn Cairo .\n");
-        readNonEmpty("Command for this alias: ", value, sizeof(value));
+        readNonEmpty("Command the shortcut runs: ", value, sizeof(value));
         if (strlen(value) > ALIAS_CMD_MAX) {
             printf("Command is too long (max %d characters).\n", ALIAS_CMD_MAX);
             return;
@@ -110,14 +110,14 @@ void setAndUseAliases(void) {
         snprintf(line, sizeof(line), "alias %s=%s", name, q(value));
         snprintf(cmd, sizeof(cmd), "touch %s && sed -i '/^alias %s=/d' %s && echo %s >> %s",
                  q(file), name, q(file), q(line), q(file));
-        if (runUserShow(line, cmd) == 0) printf("Alias '%s' saved. Use option 2 to run it.\n", name);
-        else printf("Could not save the alias.\n");
+        if (runUserShow(line, cmd) == 0) printf("Shortcut '%s' saved. Choose 2 to run it.\n", name);
+        else printf("Could not save the shortcut.\n");
         return;
     }
 
     snprintf(cmd, sizeof(cmd), "grep -q '^alias %s=' %s 2>/dev/null", name, q(file));
     if (runUserShow("", cmd) != 0) {
-        printf("Alias '%s' not found. Use option 3 to list your aliases.\n", name);
+        printf("Shortcut '%s' not found. Choose 3 to see your shortcuts.\n", name);
         return;
     }
 
@@ -129,7 +129,7 @@ void setAndUseAliases(void) {
     } else {
         snprintf(display, sizeof(display), "unalias %s", name);
         snprintf(cmd, sizeof(cmd), "sed -i '/^alias %s=/d' %s", name, q(file));
-        if (runUserShow(display, cmd) == 0) printf("Alias '%s' removed.\n", name);
-        else printf("Could not remove the alias.\n");
+        if (runUserShow(display, cmd) == 0) printf("Shortcut '%s' deleted.\n", name);
+        else printf("Could not delete the shortcut.\n");
     }
 }
