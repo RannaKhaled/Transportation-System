@@ -59,6 +59,10 @@ void createSymbolicLinkPrompt(void) {
         printf("Target '%s' does not exist.\n", target);
         return;
     }
+    if (!isInside(abs, BASE_DIR)) {
+        printf("Access denied: the target must be inside %s.\n", BASE_DIR);
+        return;
+    }
     readNonEmpty("Symbolic link name/path: ", link, sizeof(link));
     if (!checkWritePath(link)) return;
 
