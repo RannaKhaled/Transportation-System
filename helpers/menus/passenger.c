@@ -14,7 +14,7 @@ int showPassengerMenu(void) {
     printf("   3. Show my files\n");
     printf("   4. View a ticket summary\n");
     printf("   5. Copy a ticket file\n");
-    printf("   6. Add feedback to my booking\n");
+    printf("   6. Save text or a command result to a file (e.g. feedback)\n");
     printf("   7. Search my tickets\n");
     printf("\n   0. Log out\n");
 

@@ -9,21 +9,36 @@
 #define ALIAS_CMD_MAX 200
 
 void useRedirectionPrompt(void) {
-    char file[INPUT_LEN], text[INPUT_LEN], cmd[CMD_LEN];
-    printf("1. Replace the file's text with new text\n2. Add new text to the end of the file\n0. Back\n");
-    int choice = readInt("Enter your choice: ", 0, 2);
-    if (choice == 0) return;
+    char file[INPUT_LEN], input[INPUT_LEN], cmd[CMD_LEN], display[CMD_LEN];
+    printf("What do you want to save?\n1. Text that I type\n2. The result of a command\n0. Back\n");
+    int source = readInt("Enter your choice: ", 0, 2);
+    if (source == 0) return;
 
-    readNonEmpty("File name (e.g. booking.txt or feedback.txt): ", file, sizeof(file));
+    if (source == 1) {
+        readNonEmpty("Text to save (e.g. your feedback): ", input, sizeof(input));
+    } else {
+        printf("Examples: ls -la | cat booking.txt | grep -rn Cairo .\n");
+        readNonEmpty("Command: ", input, sizeof(input));
+    }
+
+    readNonEmpty("Where to save it (file name or full path, e.g. booking.txt): ", file, sizeof(file));
     if (!checkWritePath(file)) return;
-    readNonEmpty("Text to write (feedback/notes): ", text, sizeof(text));
 
-    snprintf(cmd, sizeof(cmd), "printf '%%s\\n' %s %s %s", q(text), choice == 1 ? ">" : ">>", q(file));
-    if (runUser(cmd) != 0) {
-        printf("Could not write to '%s'.\n", file);
+    printf("1. Replace what is in the file\n2. Add to the end of the file\n");
+    const char *op = readInt("Enter your choice: ", 1, 2) == 1 ? ">" : ">>";
+
+    if (source == 1) {
+        snprintf(cmd, sizeof(cmd), "printf '%%s\\n' %s %s %s", q(input), op, q(file));
+        snprintf(display, sizeof(display), "echo %s %s %s", q(input), op, q(file));
+    } else {
+        snprintf(cmd, sizeof(cmd), "{ %s\n} %s %s", input, op, q(file));
+        snprintf(display, sizeof(display), "%s %s %s", input, op, q(file));
+    }
+    if (runUserShow(display, cmd) != 0) {
+        printf("Could not save to '%s'.\n", file);
         return;
     }
-    printf("Done. '%s' now contains:\n", file);
+    printf("Saved. '%s' now contains:\n", file);
     snprintf(cmd, sizeof(cmd), "cat -- %s", q(file));
     runUser(cmd);
 }

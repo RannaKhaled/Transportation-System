@@ -14,7 +14,7 @@ int showAdminMenu(void) {
     printf("   3. Create or delete route and schedule folders\n");
     printf("   4. Archive route files (copy)\n");
     printf("   5. Move or rename files and folders\n");
-    printf("   6. Create or update a file with text\n");
+    printf("   6. Save text or a command result to a file\n");
     printf("   7. Search for route files\n");
     printf(" Management\n");
     printf("   8. Protect schedule and route data (permissions)\n");
