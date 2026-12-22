@@ -4,6 +4,29 @@ Operating Systems course project: a terminal menu program in C for Ubuntu. It ha
 Every role is a real Linux user (`tr_<username>`) in a real Linux group, so file access is
 enforced by Linux permissions and ACLs, not just by the menu.
 
+## Example
+
+A passenger books a ticket, then tries to open the admin's files. Linux itself refuses:
+
+```
+Booked ticket #1003:
+TICKET #1003
+Passenger: passenger1
+Route: R2 Cairo -> Giza        09:30 - 10:15
+Date: 2027-05-01
+Seat: 4C
+
+[tr_passenger1]$ cat -- '/transportation/admin/routes.txt'
+cat: /transportation/admin/routes.txt: Permission denied
+```
+
+## Security
+
+- Menu commands run as the signed-in user's own Linux account, not as root.
+- Passwords are stored as salted SHA-512 hashes, in a file only root can read.
+- File names are quoted before they are used in a command, so a name can't run extra commands.
+- The admin can't set special permissions such as setuid, which could give someone root access.
+
 ## Folder structure (created automatically)
 
 | Path | Owner / group | Mode | Who can access |
@@ -24,6 +47,8 @@ sudo apt install gcc make acl
 ## Build and run
 
 ```bash
+git clone https://github.com/RannaKhaled/Transportation-System.git
+cd Transportation-System
 make          # compile
 make run      # same as: sudo ./transport_system
 ```
@@ -77,6 +102,19 @@ Copying or moving onto a file that already exists asks before replacing it.
 
 Every command is printed before it runs, together with the Linux user that runs it, for example
 `[tr_driver1]$ mv -- 'route_R1.txt' 'old_schedules/'`.
+
+## Code structure
+
+```
+main.c                   welcome screen and sign-in loop
+helpers/login.c          accounts, password hashing and registration
+helpers/setup.c          creates the Linux groups, folders and demo files
+helpers/permissions.c    chmod and ACLs
+helpers/directory.c      list, create, delete, link, copy and move
+helpers/commands.c       view, search, redirection and aliases
+helpers/booking.c        tickets and driver assignments
+helpers/menus/           one menu for each role
+```
 
 ## Suggested demo
 
