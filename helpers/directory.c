@@ -76,6 +76,13 @@ void createSymbolicLinkPrompt(void) {
     printf("Link created.\n");
 }
 
+static int alreadyThere(const char *src, const char *dst) {
+    char cmd[CMD_LEN];
+    snprintf(cmd, sizeof(cmd), "place=%s; [ -d \"$place\" ] && place=\"$place/$(basename -- %s)\"; [ -e \"$place\" ]",
+             q(dst), q(src));
+    return runUserShow("", cmd) == 0;
+}
+
 static void copyOrMove(const char *tool, const char *doneMsg, int isMove) {
     char src[INPUT_LEN], dst[INPUT_LEN], cmd[CMD_LEN];
     readNonEmpty("Source file/directory: ", src, sizeof(src));
@@ -87,6 +94,10 @@ static void copyOrMove(const char *tool, const char *doneMsg, int isMove) {
     }
     readNonEmpty("Destination path: ", dst, sizeof(dst));
     if (!checkWritePath(dst)) return;
+    if (alreadyThere(src, dst) && !askYesNo("A file or folder with this name is already there. Replace it? (y/n): ")) {
+        printf("Cancelled.\n");
+        return;
+    }
 
     snprintf(cmd, sizeof(cmd), "%s -- %s %s", tool, q(src), q(dst));
     if (runUser(cmd) == 0) printf("%s\n", doneMsg);

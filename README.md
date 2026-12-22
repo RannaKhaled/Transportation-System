@@ -1,6 +1,6 @@
-# Transportation System (OS Task 1)
+# Transportation System
 
-A terminal menu program in C for Ubuntu. It has three roles: **Admin**, **Driver** and **Passenger**.
+Operating Systems course project: a terminal menu program in C for Ubuntu. It has three roles: **Admin**, **Driver** and **Passenger**.
 Every role is a real Linux user (`tr_<username>`) in a real Linux group, so file access is
 enforced by Linux permissions and ACLs, not just by the menu.
 
@@ -29,11 +29,13 @@ make run      # same as: sudo ./transport_system
 ```
 
 It must run with `sudo`, because it creates Linux users and groups and sets permissions.
-Run it from the project folder: `credentials.csv` is read from there.
+Run it from the project folder: `credentials.csv` is created there on the first run.
 
 `make reset` deletes `/transportation` and all `tr_` users and groups, for a clean demo.
 
-## Default accounts (credentials.csv)
+## Demo accounts
+
+These are created on the first run, for trying the program on your own machine.
 
 | Username | Password | Role |
 |---|---|---|
@@ -42,6 +44,9 @@ Run it from the project folder: `credentials.csv` is read from there.
 | passenger1 | 1234 | passenger |
 
 New drivers and passengers can register from the main menu.
+
+`credentials.csv` stores salted SHA-512 hashes, not the passwords, and it is not part of the repository.
+Delete it to go back to the demo accounts.
 
 ## What each role can do
 
@@ -56,7 +61,7 @@ The table shows which menu option covers each task.
 | 4 | Create symbolic links | 9 | | |
 | 5 | Copy files/directories | 4 | | 5 |
 | 6 | Move files/directories | 5 | 4 | |
-| 7 | Redirection `>` / `>>` | 6 | | 6 |
+| 7 | Redirection `>` / `>>` | 6 | 6 | 6 |
 | 8 | Aliases | 11 | 5 | |
 | 9 | View with cat / head / tail | 2 | 2 | 4 |
 | 10 | Find with find / grep | 7 | | 7 |
@@ -68,6 +73,7 @@ Drivers and passengers can only change files inside their own folder.
 Trying to open another role's folder
 (for example `ls /transportation/admin` as a driver) fails with Linux's own `Permission denied`.
 The main folders and the users' home folders cannot be deleted or moved, even by the admin.
+Copying or moving onto a file that already exists asks before replacing it.
 
 Every command is printed before it runs, together with the Linux user that runs it, for example
 `[tr_driver1]$ mv -- 'route_R1.txt' 'old_schedules/'`.

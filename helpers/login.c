@@ -7,10 +7,36 @@
 #include <unistd.h>
 #include <limits.h>
 #include <termios.h>
+#include <crypt.h>
 #include <sys/stat.h>
 #include "login.h"
 
+#define HASH_LEN 128
+
 static char credPath[PATH_MAX + 32];
+
+static int saveAccount(const char *username, const char *password, const char *role) {
+    char *salt = crypt_gensalt("$6$", 0, NULL, 0);
+    char *hash = salt ? crypt(password, salt) : NULL;
+    if (!hash || hash[0] != '$') {
+        printf("Could not protect the password.\n");
+        return 0;
+    }
+
+    FILE *f = fopen(credPath, "a");
+    if (!f) {
+        perror("credentials.csv");
+        return 0;
+    }
+    fprintf(f, "%s,%s,%s\n", username, hash, role);
+    fclose(f);
+    return 1;
+}
+
+static int passwordMatches(const char *password, const char *storedHash) {
+    char *hash = crypt(password, storedHash);
+    return hash && !strcmp(hash, storedHash);
+}
 
 void initCredentials(void) {
     char cwd[PATH_MAX];
@@ -25,8 +51,11 @@ void initCredentials(void) {
             perror("credentials.csv");
             exit(1);
         }
-        fprintf(f, "username,password,role\nadmin,admin123,admin\n");
+        fprintf(f, "username,password_hash,role\n");
         fclose(f);
+        saveAccount("admin", "admin123", "admin");
+        saveAccount("driver1", "1234", "driver");
+        saveAccount("passenger1", "1234", "passenger");
     }
     chmod(credPath, 0600);
 }
@@ -55,7 +84,7 @@ static int findUser(const char *username, char *password, char *role) {
     FILE *f = fopen(credPath, "r");
     if (!f) return 0;
 
-    char line[256], u[64], p[64], r[32];
+    char line[256], u[64], p[HASH_LEN], r[32];
     int found = 0, firstLine = 1;
     while (!found && fgets(line, sizeof(line), f)) {
         line[strcspn(line, "\r\n")] = '\0';
@@ -63,7 +92,7 @@ static int findUser(const char *username, char *password, char *role) {
             firstLine = 0;
             if (!strncmp(line, "username,", 9)) continue;
         }
-        if (sscanf(line, "%63[^,],%63[^,],%31s", u, p, r) == 3 && !strcmp(u, username)) {
+        if (sscanf(line, "%63[^,],%127[^,],%31s", u, p, r) == 3 && !strcmp(u, username)) {
             if (password) strcpy(password, p);
             if (role) strcpy(role, r);
             found = 1;
@@ -118,12 +147,12 @@ static void readPassword(const char *prompt, char *buf, size_t size) {
 }
 
 int loginUser(User *u) {
-    char username[INPUT_LEN], password[INPUT_LEN], stored[64], role[32];
+    char username[INPUT_LEN], password[INPUT_LEN], stored[HASH_LEN], role[32];
     readNonEmpty("Username: ", username, sizeof(username));
     readPassword("Password: ", password, sizeof(password));
 
     if (!validUsername(username) || !findUser(username, stored, role) ||
-        strcmp(stored, password) || !validRole(role)) {
+        !passwordMatches(password, stored) || !validRole(role)) {
         printf("Login failed: invalid username or password.\n");
         return 0;
     }
@@ -159,13 +188,7 @@ int registerUser(User *u) {
     printf("Choose your role:\n  1. Driver\n  2. Passenger\n");
     const char *role = readInt("Enter your choice: ", 1, 2) == 1 ? "driver" : "passenger";
 
-    FILE *f = fopen(credPath, "a");
-    if (!f) {
-        perror("credentials.csv");
-        return 0;
-    }
-    fprintf(f, "%s,%s,%s\n", username, password, role);
-    fclose(f);
+    if (!saveAccount(username, password, role)) return 0;
 
     fillUser(u, username, role);
     printf("Registration successful. Welcome %s (%s)!\n", username, role);

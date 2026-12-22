@@ -18,7 +18,8 @@ static int sh(const char *fmt, ...) {
 }
 
 static void seedFile(const char *path, const char *content, const char *owner, const char *mode) {
-    if (access(path, F_OK) == 0) return;
+    struct stat st;
+    if (lstat(path, &st) == 0) return;
     FILE *f = fopen(path, "w");
     if (!f) return;
     fputs(content, f);
@@ -128,6 +129,12 @@ static void seedPassenger(const User *u) {
 
 int prepareUser(const User *u) {
     const char *group = roleGroup(u->role);
+    struct stat st;
+
+    if (lstat(u->home, &st) == 0 && !S_ISDIR(st.st_mode)) {
+        printf("Error: %s is not a real folder. Ask the admin to remove it.\n", u->home);
+        return 0;
+    }
 
     if (!getpwnam(u->linuxUser))
         sh("useradd -M -d %s -s /bin/bash -G %s %s", q(u->home), group, u->linuxUser);
@@ -141,7 +148,6 @@ int prepareUser(const User *u) {
     }
     if (!strcmp(u->role, "admin")) return 1;
 
-    struct stat st;
     if (stat(u->home, &st) == 0 && st.st_uid == pw->pw_uid) return 1;
 
     sh("mkdir -p %s", q(u->home));

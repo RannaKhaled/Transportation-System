@@ -9,7 +9,7 @@ SOURCES = main.c helpers/utils.c helpers/login.c helpers/setup.c helpers/directo
 all: $(TARGET)
 
 $(TARGET): $(SOURCES) helpers/*.h helpers/menus/*.h
-	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCES)
+	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCES) -lcrypt
 
 run: $(TARGET)
 	sudo ./$(TARGET)

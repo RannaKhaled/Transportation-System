@@ -1,7 +1,9 @@
 #define _GNU_SOURCE
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <time.h>
 #include "utils.h"
 #include "booking.h"
 
@@ -18,8 +20,18 @@ static int validDate(const char *s) {
     if (strlen(s) != 10 || s[4] != '-' || s[7] != '-') return 0;
     for (int i = 0; i < 10; i++)
         if (i != 4 && i != 7 && !isdigit((unsigned char)s[i])) return 0;
-    int month = (s[5] - '0') * 10 + (s[6] - '0'), day = (s[8] - '0') * 10 + (s[9] - '0');
-    return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+
+    int year = atoi(s), month = atoi(s + 5), day = atoi(s + 8);
+    int daysInMonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) daysInMonth[1] = 29;
+    return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth[month - 1];
+}
+
+static int isPastDate(const char *date) {
+    char today[16];
+    time_t now = time(NULL);
+    strftime(today, sizeof(today), "%Y-%m-%d", localtime(&now));
+    return strcmp(date, today) < 0;
 }
 
 static void upper(char *s) {
@@ -48,7 +60,11 @@ void bookTicketPrompt(void) {
 
     readNonEmpty("Travel date (YYYY-MM-DD): ", date, sizeof(date));
     if (!validDate(date)) {
-        printf("Invalid date. Use the format YYYY-MM-DD, for example 2026-12-25.\n");
+        printf("Invalid date. Use the format YYYY-MM-DD, for example 2027-01-15.\n");
+        return;
+    }
+    if (isPastDate(date)) {
+        printf("This date has already passed. Choose today or a later date.\n");
         return;
     }
     readNonEmpty("Seat (e.g. 12A): ", seat, sizeof(seat));

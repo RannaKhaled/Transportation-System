@@ -9,14 +9,14 @@
 static int validMode(const char *m) {
     size_t n = strlen(m);
     if (n == 0 || n > 30) return 0;
-    if (strspn(m, "01234567") == n) return n == 3 || n == 4;
+    if (strspn(m, "01234567") == n) return n == 3;
 
     const char *p = m;
     while (1) {
         p += strspn(p, "ugoa");
         if (*p != '+' && *p != '-' && *p != '=') return 0;
         p++;
-        p += strspn(p, "rwxXst");
+        p += strspn(p, "rwxX");
         if (*p == '\0') return 1;
         if (*p != ',') return 0;
         p++;
