@@ -22,7 +22,7 @@ cat: /transportation/admin/routes.txt: Permission denied
 
 ## Security
 
-- Menu commands run as the signed-in user's own Linux account, not as root.
+- Menu commands run as the signed-in user's own Linux account. Only the admin's permission changes run as root.
 - Passwords are stored as salted SHA-512 hashes, in a file only root can read.
 - File names are quoted before they are used in a command, so a name can't run extra commands.
 - The admin can't set special permissions such as setuid, which could give someone root access.
